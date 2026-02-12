@@ -1,0 +1,9 @@
+go 1.25.6
+
+use (
+	./Lecture162-BenchmarkingHTTP1vsHTTP2/http1_api
+	./Lecture162-BenchmarkingHTTP1vsHTTP2/http2_api
+	./Lecture163-Serialize-Deserialize
+	./gocourse
+	./gocourse-RestPractice/simple_api
+)
