@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/tls"
 	"fmt"
 	"log"
 	"net/http"
@@ -64,17 +65,32 @@ func teachersHandler(w http.ResponseWriter, r *http.Request) {
 func main() {
 	const port = ":3000"
 
-	http.HandleFunc("/", rootHandler)
+	cert := "./cmd/api/cert.pem"
+	key := "./cmd/api/key.pem"
 
-	http.HandleFunc("/teachers/", teachersHandler)
+	mux := http.NewServeMux()
 
-	http.HandleFunc("/students/", studentsHandler)
+	mux.HandleFunc("/", rootHandler)
 
-	http.HandleFunc("/execs/", execsHandler)
+	mux.HandleFunc("/teachers/", teachersHandler)
+
+	mux.HandleFunc("/students/", studentsHandler)
+
+	mux.HandleFunc("/execs/", execsHandler)
+
+	tlsConfig := &tls.Config{
+		MinVersion: tls.VersionTLS12,
+	}
+
+	server := &http.Server{
+		Addr:      port,
+		Handler:   mux,
+		TLSConfig: tlsConfig,
+	}
 
 	log.Printf("Server is running on port: %s", port)
 
-	if err := http.ListenAndServe(port, nil); err != nil {
+	if err := server.ListenAndServeTLS(cert, key); err != nil {
 		log.Fatalf("Error starting the server: %v", err)
 	}
 }
